@@ -43,15 +43,25 @@
     temp disk comes back raw and Windows falls back to a page file on C: until
     the next NME start.
 
-    Logs: C:\Temp\Logs\PageFileTask-<timestamp>.log (kept for 21 days).
+    Logs: C:\Windows\Logs\TempDiskPageFile\PageFileTask-<timestamp>.log
+    (kept for 21 days). The source script logged to C:\Temp\Logs; that folder is
+    user-writable on a multi-session host, so this version moves the logs.
 #>
 
-$LogLocation = "C:\Temp\Logs"
+# Logs go under C:\Windows\Logs, which standard users cannot write to. The source
+# script used C:\Temp\Logs; on a multi-session host any user can create that
+# folder (or a junction in its place) and so redirect this SYSTEM script's writes
+# and deletes.
+$LogLocation = Join-Path $env:SystemRoot "Logs\TempDiskPageFile"
 $logdatestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $LogFile = "$LogLocation\PageFileTask-$logdatestamp.log"
 
 if (-not (Test-Path $LogLocation)) {
         New-Item -Path $LogLocation -ItemType Directory -Force | Out-Null
+}
+if ((Get-Item -LiteralPath $LogLocation -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    Write-Host "Log folder $LogLocation is a reparse point. Exiting."
+    exit 1
 }
 function Write-Log {
     param([string]$Message)

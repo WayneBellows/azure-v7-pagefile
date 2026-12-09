@@ -39,4 +39,6 @@ Not tested: running the script from the NME "create" slot, and starting hundreds
 
 ## Logs
 
-`C:\Temp\Logs\PageFileTask-<timestamp>.log` on the host, kept for 21 days.
+`C:\Windows\Logs\TempDiskPageFile\PageFileTask-<timestamp>.log` on the host, kept for 21 days.
+
+The source script logged to `C:\Temp\Logs`. On a multi-session host any user can create that folder, or a junction in its place, and so redirect the writes and deletes of a script that runs as SYSTEM. This version logs under `C:\Windows\Logs`, which standard users cannot write to, and stops if the log folder is a reparse point. This log change was made after the lab run.
